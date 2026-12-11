@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Aplica um tema no estilo do Omarchy, sem o Omarchy.
+# Uso: theme-set <nome>     ex.: theme-set tokyo-night
+#      theme-set --menu     escolhe pelo rofi
+#      theme-set --list
+# Os temas ficam em ~/.config/theme/themes/<nome>/ (colors.toml + arquivos opcionais
+# e uma pasta backgrounds/). O resultado vai para ~/.config/theme/current/.
+set -e
+BASE="$HOME/.config/theme"
+THEMES="$BASE/themes"
+TEMPLATES="$BASE/templates"
+CURRENT="$BASE/current"
+NEXT="$BASE/.next"
+
+if [[ $1 == --list ]]; then ls "$THEMES"; exit 0; fi
+if [[ $1 == --menu ]]; then
+  choice=$(ls "$THEMES" | rofi -dmenu -i -p "Tema") || exit 0
+  set -- "$choice"
+fi
+name=$(echo "$1" | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
+[[ -n $name && -d $THEMES/$name ]] || { echo "Tema '$1' não existe. Opções:"; ls "$THEMES"; exit 1; }
+
+rm -rf "$NEXT"; mkdir -p "$NEXT"
+cp -rL "$THEMES/$name/." "$NEXT/"
+
+# Gera os arquivos a partir dos templates (só os que o tema não traz prontos)
+hex_to_rgb() { local h="${1#\#}"; printf "%d,%d,%d" "0x${h:0:2}" "0x${h:2:2}" "0x${h:4:2}"; }
+if [[ -f $NEXT/colors.toml ]]; then
+  sedf=$(mktemp)
+  while IFS='=' read -r key value; do
+    key="${key//[\"\' ]/}"
+    [[ $key && $key != \#* ]] || continue
+    value="${value#*[\"\']}"; value="${value%%[\"\']*}"
+    printf 's|{{ %s }}|%s|g\n' "$key" "$value"
+    printf 's|{{ %s_strip }}|%s|g\n' "$key" "${value#\#}"
+    [[ $value =~ ^# ]] && echo "s|{{ ${key}_rgb }}|$(hex_to_rgb "$value")|g"
+  done < "$NEXT/colors.toml" > "$sedf"
+  for tpl in "$TEMPLATES"/*.tpl; do
+    out="$NEXT/$(basename "$tpl" .tpl)"
+    [[ -f $out ]] || sed -f "$sedf" "$tpl" > "$out"
+  done
+  rm -f "$sedf"
+fi
+
+# Papel de parede: background.* do tema > primeiro de backgrounds/ > o atual
+bg=$(ls "$NEXT"/background.* 2>/dev/null | head -1)
+[[ -z $bg ]] && bg=$(ls "$NEXT"/backgrounds/* 2>/dev/null | head -1)
+if [[ -n $bg ]]; then cp "$bg" "$NEXT/background"
+elif [[ -e $CURRENT/background ]]; then cp -L "$CURRENT/background" "$NEXT/background"; fi
+
+rm -rf "$CURRENT"; mv "$NEXT" "$CURRENT"
+echo "$name" > "$BASE/theme.name"
+
+# btop
+if [[ -f $CURRENT/btop.theme ]]; then
+  mkdir -p ~/.config/btop/themes && cp "$CURRENT/btop.theme" ~/.config/btop/themes/current.theme
+fi
+# GTK: modo claro/escuro e ícones
+if command -v gsettings >/dev/null; then
+  if [[ -f $CURRENT/light.mode ]]; then
+    gsettings set org.gnome.desktop.interface color-scheme prefer-light
+    gsettings set org.gnome.desktop.interface gtk-theme Adwaita
+  else
+    gsettings set org.gnome.desktop.interface color-scheme prefer-dark
+    gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark
+  fi
+  [[ -f $CURRENT/icons.theme ]] && gsettings set org.gnome.desktop.interface icon-theme "$(cat "$CURRENT/icons.theme")" || true
+fi
+
+# Recarrega o que estiver rodando
+if [[ -n $HYPRLAND_INSTANCE_SIGNATURE ]]; then
+  hyprctl reload >/dev/null
+  pkill -x swaybg; (setsid swaybg -i "$CURRENT/background" -m fill >/dev/null 2>&1 &)
+  pkill -SIGUSR2 -x waybar || true
+  makoctl reload 2>/dev/null || true
+  pkill -SIGUSR2 -x ghostty 2>/dev/null || true
+  notify-send "Tema aplicado" "$name" 2>/dev/null || true
+fi
+echo "Tema aplicado: $name"

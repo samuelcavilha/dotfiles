@@ -1,11 +1,10 @@
 # If not running interactively, don't do anything (leave this at the top of this file)
 [[ $- != *i* ]] && return
 
-# All the default Omarchy aliases and functions
-# (don't mess with these directly, just overwrite them here!)
-source ~/.local/share/omarchy/default/bash/rc
+# Aliases e funções que vinham do Omarchy (agora em ~/.config/bash/)
+source ~/.config/bash/rc
 
-source ~/.bash_aliases
+[ -f ~/.bash_aliases ] && source ~/.bash_aliases
 
 # Add your own exports, aliases, and functions here.
 #
@@ -29,14 +28,6 @@ alias nv='nvim .'
 # Alias para iniciar o daemon do tablet wacom 
 alias tablet='otd-daemon'
 
-if command -v fzf &> /dev/null; then
-  if [[ -f /usr/share/fzf/completion.bash ]]; then
-    source /usr/share/fzf/completion.bash
-  fi
-  if [[ -f /usr/share/fzf/key-bindings.bash ]]; then
-    source /usr/share/fzf/key-bindings.bash
-  fi
-fi
 
-export PATH="/home/samuel/.config/herd-lite/bin:$PATH"
-export PHP_INI_SCAN_DIR="/home/samuel/.config/herd-lite/bin:$PHP_INI_SCAN_DIR"
+export PATH="$HOME/.config/herd-lite/bin:$PATH"
+export PHP_INI_SCAN_DIR="$HOME/.config/herd-lite/bin:$PHP_INI_SCAN_DIR"

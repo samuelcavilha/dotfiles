@@ -1,0 +1,21 @@
+# Copiado de ~/.local/share/omarchy/default/bash/init, adaptado para Ubuntu
+if command -v mise &> /dev/null; then
+  eval "$(mise activate bash)"
+fi
+
+if [[ $- == *i* ]] && [[ ${TERM:-} != "dumb" ]] && command -v starship &> /dev/null; then
+  eval "$(starship init bash)"
+fi
+
+if command -v zoxide &> /dev/null; then
+  eval "$(zoxide init bash)"
+fi
+
+# fzf: no Ubuntu os scripts ficam em outro lugar; o fzf novo gera sozinho
+if command -v fzf &> /dev/null; then
+  if fzf --bash &> /dev/null; then
+    eval "$(fzf --bash)"
+  elif [[ -f /usr/share/doc/fzf/examples/key-bindings.bash ]]; then
+    source /usr/share/doc/fzf/examples/key-bindings.bash
+  fi
+fi

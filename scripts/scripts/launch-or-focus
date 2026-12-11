@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Foca a janela que casa com o padrão; se não existir, abre o programa.
+# Uso: launch-or-focus <padrão> [comando]   (substitui omarchy-launch-or-focus)
+if (($# == 0)); then echo "Uso: launch-or-focus <padrão> [comando]"; exit 1; fi
+pattern="$1"
+cmd="${2:-$1}"
+addr=$(hyprctl clients -j | jq -r --arg p "$pattern" \
+  '.[] | select((.class|test("\\b"+$p+"\\b";"i")) or (.title|test("\\b"+$p+"\\b";"i"))) | .address' | head -n1)
+if [[ -n $addr ]]; then
+  hyprctl dispatch focuswindow "address:$addr"
+else
+  eval exec setsid $cmd
+fi

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Mostra a pasta atual do terminal em foco (substitui omarchy-cmd-terminal-cwd)
+terminal_pid=$(hyprctl activewindow -j | jq -r '.pid')
+shell_pid=$(pgrep -P "$terminal_pid" 2>/dev/null | tail -n1)
+if [[ -n $shell_pid ]]; then
+  cwd=$(readlink -f "/proc/$shell_pid/cwd" 2>/dev/null)
+  shell=$(readlink -f "/proc/$shell_pid/exe" 2>/dev/null)
+  if grep -qs "$shell" /etc/shells && [[ -d $cwd ]]; then
+    echo "$cwd"; exit 0
+  fi
+fi
+echo "$HOME"

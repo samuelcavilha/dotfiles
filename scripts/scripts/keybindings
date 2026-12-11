@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Lista os atalhos com descrição (bindd) num menu do rofi (substitui omarchy-menu-keybindings)
+hyprctl binds -j | jq -r '
+  def mods: [ (if (.modmask/64|floor)%2==1 then "SUPER" else empty end),
+              (if (.modmask/4|floor)%2==1 then "CTRL" else empty end),
+              (if (.modmask/8|floor)%2==1 then "ALT" else empty end),
+              (if .modmask%2==1 then "SHIFT" else empty end) ] | join(" + ");
+  .[] | select(.has_description) |
+  ((mods + (if .modmask>0 then " + " else "" end) + .key) + (" " * 32))[0:32] + "→ " + .description' \
+  | rofi -dmenu -i -p "Atalhos" >/dev/null

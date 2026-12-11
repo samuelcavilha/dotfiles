@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Print: salva em ~/Pictures/Screenshots e copia para a área de transferência.
+# Uso: screenshot [region|full]   (abre no satty para anotar, se estiver instalado)
+dir="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/Screenshots"
+mkdir -p "$dir"
+file="$dir/screenshot-$(date +%Y-%m-%d_%H-%M-%S).png"
+pkill slurp && exit 0
+case "${1:-region}" in
+  full) grim "$file" ;;
+  *)    geo=$(slurp) || exit 0; grim -g "$geo" "$file" ;;
+esac
+wl-copy < "$file"
+if command -v satty >/dev/null; then
+  satty --filename "$file" --output-filename "$file" --copy-command wl-copy --actions-on-enter save-to-clipboard --save-after-copy
+else
+  notify-send -i "$file" "Screenshot copiado e salvo" "$file"
+fi

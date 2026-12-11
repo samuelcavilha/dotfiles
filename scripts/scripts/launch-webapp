@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Abre uma URL como web app no Brave (substitui omarchy-launch-webapp).
+# A classe da janela fica "brave-<site>__-Default", a mesma que suas windowrules usam.
+exec setsid brave-browser --app="$1" "${@:2}" >/dev/null 2>&1

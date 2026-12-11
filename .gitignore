@@ -1,1 +1,4 @@
 nvim/.config/nvim/lazy-lock.json
+theme/.config/theme/current/
+theme/.config/theme/.next/
+theme/.config/theme/theme.name

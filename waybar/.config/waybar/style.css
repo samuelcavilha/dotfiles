@@ -1,4 +1,4 @@
-@import "../omarchy/current/theme/waybar.css";
+@import "../theme/current/waybar.css";
 
 * {
   color: @foreground;
