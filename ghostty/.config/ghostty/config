@@ -2,9 +2,9 @@
 config-file = ?"~/.config/theme/current/ghostty.conf"
 
 # Font
-font-family = "JetBrainsMono Nerd Font"
+font-family = "JetBrainsMonoNL Nerd Font"
 font-style = Regular
-font-size = 9
+font-size = 15
 
 # Window
 window-theme = ghostty
@@ -13,6 +13,10 @@ window-padding-y = 14
 confirm-close-surface=false
 resize-overlay = never
 gtk-toolbar-style = flat
+
+#bg
+background = #000000
+background-opacity = 0.96
 
 # Cursor styling
 cursor-style = "block"
