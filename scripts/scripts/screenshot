@@ -7,7 +7,17 @@ file="$dir/screenshot-$(date +%Y-%m-%d_%H-%M-%S).png"
 pkill slurp && exit 0
 case "${1:-region}" in
   full) grim "$file" ;;
-  *)    geo=$(slurp) || exit 0; grim -g "$geo" "$file" ;;
+  *)
+    # Congela a tela enquanto você escolhe a área (o hyprpicker desenha um
+    # retrato parado de todos os monitores; o slurp fica por cima dele)
+    hyprpicker -r -z -d -q >/dev/null 2>&1 & freeze=$!
+    sleep 0.15
+    geo=$(slurp)
+    status=$?
+    [[ $status == 0 ]] && grim -g "$geo" "$file"
+    kill "$freeze" 2>/dev/null
+    [[ $status == 0 ]] || exit 0
+    ;;
 esac
 wl-copy < "$file"
 if command -v satty >/dev/null; then
