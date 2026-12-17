@@ -28,9 +28,13 @@ return {
     {
       "<leader>ps",
       function()
-        require("telescope.builtin").grep_string({ search = vim.fn.input("Grep > ") })
+        require("telescope.builtin").grep_string({
+          search = vim.fn.input("Grep > "),
+          -- inclui ocultos (.config etc.), menos o .git; respeita o .gitignore
+          additional_args = { "--hidden", "--glob", "!**/.git" },
+        })
       end,
-      desc = "Telescope Git Files",
+      desc = "Telescope Grep",
     },
     {
       "<leader>pg",
@@ -89,7 +93,10 @@ return {
     {
       "<leader>pf",
       function()
-        require("telescope.builtin").find_files()
+        require("telescope.builtin").find_files({
+          -- inclui ocultos (.config etc.), menos o .git; respeita o .gitignore
+          find_command = { "rg", "--files", "--hidden", "--glob", "!**/.git" },
+        })
       end,
       desc = "Telescope Find Files",
     },

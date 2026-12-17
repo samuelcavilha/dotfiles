@@ -301,15 +301,21 @@ const D = {
  ],
  nvim: [
   ['Arquivos e busca (Telescope)', [
-   ['Espaço p f', 'Achar arquivo pelo nome'],
+   ['Espaço p f', 'Achar arquivo pelo nome', 'Inclui ocultos; esconde o .git e o que está no .gitignore'],
    ['Espaço p g', 'Arquivos do Git (inclui os novos)'],
-   ['Espaço p s', 'Buscar texto no projeto (grep)'],
+   ['Espaço p s', 'Buscar texto no projeto (grep)', 'Inclui ocultos, como o Espaço p f'],
    ['Espaço p b', 'Buffers abertos'],
    ['Espaço b b', 'Navegador de arquivos na pasta do arquivo atual'],
    ['Espaço p v', 'Explorador de arquivos nativo (netrw)'],
    ['Espaço p h', 'Buscar na ajuda'],
    ['Espaço p p', 'Abrir a config de um plugin', 'Ctrl+Y cria um plugin novo com o nome digitado'],
    ['Ctrl+Q', 'No Telescope: mandar os resultados para a quickfix'],
+  ]],
+  ['Ir e voltar entre arquivos', [
+   ['g f', 'Abrir o arquivo cujo caminho está sob o cursor'],
+   ['Ctrl+O', 'Voltar para onde você estava antes do salto', 'Vale para gf, gd, gr, buscas e gg/G; repita para voltar mais'],
+   ['Ctrl+I', 'Avançar de novo, o contrário do Ctrl+O'],
+   ['Ctrl+6', 'Alternar entre os dois últimos arquivos'],
   ]],
   ['Harpoon: seus 4 arquivos do momento', [
    ['Espaço a', 'Marcar o arquivo atual'],
