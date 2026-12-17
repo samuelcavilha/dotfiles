@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Menu de Wi-Fi no rofi (NetworkManager). Substitui o nmtui.
+# Uso: rofi-wifi            abre o menu
+#      rofi-wifi --rescan   procura redes antes de abrir
+WIDTH='window { width: 480px; }'
+notify() { notify-send -t 3000 "Wi-Fi" "$1" 2>/dev/null || true; }
+
+ask_password() {
+    rofi -dmenu -password -p "" -theme-str "$WIDTH" \
+        -theme-str 'mainbox { children: [ inputbar, message ]; }' \
+        -theme-str "entry { placeholder: \"Senha de $1\"; }" < /dev/null
+}
+
+if [[ $(nmcli radio wifi) != enabled ]]; then
+    choice=$(printf '󰖩  Ligar Wi-Fi\n' | rofi -dmenu -i -p "" -theme-str "$WIDTH" -theme-str 'listview { lines: 1; }')
+    [[ -n $choice ]] && nmcli radio wifi on && notify "Wi-Fi ligado" && sleep 3 && exec "$0"
+    exit 0
+fi
+
+rescan=auto; [[ $1 == --rescan ]] && rescan=yes
+icons=(󰤯 󰤟 󰤢 󰤥 󰤨)
+
+# Uma linha por rede (a de sinal mais forte), a conectada primeiro
+mapfile -t nets < <(nmcli -t -e no -f IN-USE,SIGNAL,SECURITY,SSID dev wifi list --rescan "$rescan" |
+    awk -F: '{ ssid=$0; sub(/^[^:]*:[^:]*:[^:]*:/, "", ssid); if (ssid == "") next
+               if (!(ssid in sig) || $2 > sig[ssid]) { sig[ssid]=$2; sec[ssid]=$3 }
+               if ($1 == "*") used[ssid]=1 }
+         END { for (s in sig) printf "%d\t%03d\t%s\t%s\n", (s in used) ? 0 : 1, sig[s], sec[s], s }' |
+    sort -t$'\t' -k1,1n -k2,2nr)
+
+menu=("󰑐  Procurar redes" "󰖪  Desligar Wi-Fi" "󰒓  Configurações avançadas")
+fixed=${#menu[@]}
+for n in "${nets[@]}"; do
+    IFS=$'\t' read -r used sig sec ssid <<< "$n"
+    icon=${icons[$(( 10#$sig * 5 / 101 ))]}
+    line="$icon  $ssid"
+    [[ -n $sec && $sec != -- ]] && line+="  󰌾"
+    [[ $used == 0 ]] && line+="   (conectado)"
+    menu+=("$line")
+done
+
+idx=$(printf '%s\n' "${menu[@]}" | rofi -dmenu -i -format i -p "" \
+    -theme-str "$WIDTH" -theme-str 'entry { placeholder: "Buscar rede…"; }')
+[[ -n $idx ]] || exit 0
+
+case $idx in
+    0) exec "$0" --rescan ;;
+    1) nmcli radio wifi off && notify "Wi-Fi desligado"; exit 0 ;;
+    2) exec nm-connection-editor ;;
+esac
+
+IFS=$'\t' read -r used sig sec ssid <<< "${nets[idx - fixed]}"
+[[ $used == 0 ]] && { notify "Já conectado a $ssid"; exit 0; }
+
+# Rede já salva: só conecta
+if nmcli -t -f NAME connection show | grep -Fxq -- "$ssid"; then
+    notify "Conectando a $ssid…"
+    if out=$(nmcli connection up id "$ssid" 2>&1); then notify "Conectado a $ssid"; exit 0; fi
+    # senha salva pode estar errada: pergunta de novo
+    [[ $sec == *802.1X* ]] && { notify "Falha: $out"; exit 1; }
+    pw=$(ask_password "$ssid") || exit 0
+    nmcli connection delete id "$ssid" >/dev/null 2>&1
+    out=$(nmcli dev wifi connect "$ssid" password "$pw" 2>&1) && notify "Conectado a $ssid" || notify "Falha: $out"
+    exit 0
+fi
+
+# Rede corporativa (usuário + senha): abre o editor do NetworkManager
+if [[ $sec == *802.1X* ]]; then
+    notify "$ssid usa login corporativo: configure em Configurações avançadas"
+    exec nm-connection-editor
+fi
+
+if [[ -n $sec && $sec != -- ]]; then
+    pw=$(ask_password "$ssid") || exit 0
+    [[ -n $pw ]] || exit 0
+    notify "Conectando a $ssid…"
+    out=$(nmcli dev wifi connect "$ssid" password "$pw" 2>&1)
+else
+    notify "Conectando a $ssid…"
+    out=$(nmcli dev wifi connect "$ssid" 2>&1)
+fi
+[[ $? == 0 ]] && notify "Conectado a $ssid" || notify "Falha: ${out#Error: }"

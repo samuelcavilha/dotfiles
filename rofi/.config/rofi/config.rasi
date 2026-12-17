@@ -1,0 +1,15 @@
+/* Cores e layout vêm do tema atual (gerado por ~/scripts/theme-set) */
+configuration {
+    display-drun:        "";
+    display-run:         "";
+    display-window:      "";
+    modi:                "drun,run,window";
+    show-icons:          true;
+    drun-display-format: "{name}";
+    matching:            "fuzzy";
+    sort:                true;
+    sorting-method:      "fzf";
+    me-select-entry:     "MousePrimary";
+    me-accept-entry:     "!MousePrimary";
+}
+@theme "~/.config/theme/current/rofi.rasi"

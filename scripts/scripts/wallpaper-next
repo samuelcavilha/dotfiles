@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Troca para o próximo papel de parede do tema atual (sem mudar as cores).
+# Imagens: ~/.config/theme/themes/<tema>/background.* e .../backgrounds/*
+# Uso: wallpaper-next        próximo
+#      wallpaper-next prev   anterior
+BASE="$HOME/.config/theme"
+CURRENT="$BASE/current"
+name=$(cat "$BASE/theme.name" 2>/dev/null)
+dir="$BASE/themes/$name"
+[[ -n $name && -d $dir ]] || { notify-send "Papel de parede" "Tema atual não encontrado"; exit 1; }
+
+shopt -s nullglob
+images=()
+for f in "$dir"/background.* "$dir"/backgrounds/*; do
+  [[ ${f,,} =~ \.(jpg|jpeg|png|webp)$ ]] && images+=("$f")
+done
+(( ${#images[@]} )) || { notify-send "Papel de parede" "O tema $name não tem imagens"; exit 0; }
+
+# Posição atual (guardada por tema)
+state="$BASE/.wallpaper-$name"
+last=$(cat "$state" 2>/dev/null)
+idx=-1
+for i in "${!images[@]}"; do [[ ${images[$i]} == "$last" ]] && idx=$i; done
+# Sem histórico: descobre qual imagem está aplicada agora
+if (( idx < 0 )); then
+  for i in "${!images[@]}"; do cmp -s "${images[$i]}" "$CURRENT/background" && { idx=$i; break; }; done
+fi
+if [[ $1 == prev ]]; then
+  (( idx = idx <= 0 ? ${#images[@]} - 1 : idx - 1 ))
+else
+  (( idx = (idx + 1) % ${#images[@]} ))
+fi
+img=${images[$idx]}
+echo "$img" > "$state"
+
+cp "$img" "$CURRENT/background"
+pkill -x swaybg; (setsid swaybg -i "$CURRENT/background" -m fill >/dev/null 2>&1 &)
+notify-send -t 1500 "Papel de parede" "$(basename "$img")  ($((idx + 1))/${#images[@]})" 2>/dev/null || true

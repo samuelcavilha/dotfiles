@@ -67,7 +67,7 @@
     "tooltip-format-disconnected": "Disconnected",
     "interval": 3,
     "spacing": 1,
-    "on-click": "ghostty --class=TUI.float -e nmtui"
+    "on-click": "~/scripts/rofi-wifi"
   },
   "battery": {
     "format": "{capacity}% {icon}",

@@ -4,7 +4,7 @@
 options="⏻ Shutdown\n Restart\n Suspend\n⏾ Hibernate\n Lock\n Logout\n Cancel"
 
 theme=()
-[ -f ~/.config/rofi/arc-dark-power.rasi ] && theme=(-theme ~/.config/rofi/arc-dark-power.rasi)
+[ -f ~/.config/theme/current/rofi-power.rasi ] && theme=(-theme ~/.config/theme/current/rofi-power.rasi)
 chosen="$(echo -e "$options" | rofi -dmenu -i -p "Power" "${theme[@]}")"
 
 case "$chosen" in

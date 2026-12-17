@@ -50,6 +50,7 @@ elif [[ -e $CURRENT/background ]]; then cp -L "$CURRENT/background" "$NEXT/backg
 
 rm -rf "$CURRENT"; mv "$NEXT" "$CURRENT"
 echo "$name" > "$BASE/theme.name"
+rm -f "$BASE/.wallpaper-$name"   # wallpaper-next recomeça da primeira imagem
 
 # btop
 if [[ -f $CURRENT/btop.theme ]]; then
