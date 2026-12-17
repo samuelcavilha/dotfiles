@@ -32,7 +32,7 @@ return {
       }
 
       -- Configuração para navegação dos arquivos 1 até 4
-      -- Mapeia: 1->j, 2->k, 3->l, 4->ç (todos com Control)
+      -- Mapeia: 1->j, 2->k, 3->l, 4->h (todos com Control)
       local nav_keys = { "<C-j>", "<C-k>", "<C-l>", "<C-h>" }
 
       for i, key in ipairs(nav_keys) do

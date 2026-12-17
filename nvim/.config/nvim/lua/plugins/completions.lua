@@ -45,7 +45,7 @@ return {
       keymap = {
         preset = "default",
         ["<CR>"] = { "accept", "fallback" },
-        ["<C><leader>"] = { "show" },
+        ["<C-space>"] = { "show", "show_documentation", "hide_documentation" },
       },
       appearance = {
         nerd_font_variant = "mono",

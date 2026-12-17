@@ -3,7 +3,11 @@
 if [[ $# -eq 1 ]]; then
     selected=$1
 else
-    selected=$(find ~/Documents/projects/ ~/Documents/projects/php/ ~/Documents/projects/go/ ~/ -mindepth 1 -maxdepth 1 -type d | fzf)
+    roots=()
+    for d in ~/Documents/projects ~/Documents/projects/php ~/Documents/projects/go ~; do
+        [[ -d $d ]] && roots+=("$d")
+    done
+    selected=$(find "${roots[@]}" -mindepth 1 -maxdepth 1 -type d -not -name '.*' 2>/dev/null | fzf)
 fi
 
 if [[ -z $selected ]]; then

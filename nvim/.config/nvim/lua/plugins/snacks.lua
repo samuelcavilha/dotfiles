@@ -42,9 +42,9 @@ return {
       {
         "<leader>\\",
         function()
-          Snacks.terminal.open()
+          Snacks.terminal.toggle()
         end,
-        desc = "Select Scratch Buffer",
+        desc = "Toggle Terminal",
       },
     },
   },

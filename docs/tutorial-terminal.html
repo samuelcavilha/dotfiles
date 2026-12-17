@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atalhos do terminal</title>
+<meta name="claude:search" content="Guia de atalhos e fluxo de trabalho no terminal: Ghostty, tmux, Bash e Neovim. Mostra o fluxo do dia a dia em passos e tabelas de teclas com busca, divididas por programa. Parece uma folha de cola (cheat sheet) de keybindings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0b1412);--ink:light-dark(#10201c,#e7efe9);--mute:light-dark(#4d615b,#9fb3ab);
+  --line:light-dark(#dfe7e3,#1f2d29);--soft:light-dark(#f2f7f4,#111d1a);
+  --green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;
+  --kbd:light-dark(#ffffff,#16241f);--kbdline:light-dark(#c9d6d0,#2c3d37)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:"JetBrains Mono",monospace;font-size:.9em}
+
+/* topo */
+.hero{background:var(--green);color:#fff}
+.hero h1{font-size:clamp(32px,5vw,52px);max-width:18ch}
+.hero p{color:var(--lime);max-width:62ch;margin:14px 0 0;font-size:17px}
+.flow{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:2px;counter-reset:s}
+.flow li{background:rgba(255,255,255,.07);padding:18px 18px 20px;position:relative}
+.flow li:first-child{border-radius:12px 0 0 12px}.flow li:last-child{border-radius:0 12px 12px 0}
+.flow b{display:block;font-family:"Inter Tight";font-size:19px;color:#fff;margin-bottom:8px}
+.flow span{display:block;color:var(--lime);font-size:15px;margin-top:8px}
+.flow .k{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.hero kbd{background:#fff;color:var(--green);border-color:#bfe0d5}
+.hero .plus,.hero .then{color:var(--lime)}
+@media(max-width:760px){.flow li,.flow li:first-child,.flow li:last-child{border-radius:10px}}
+
+/* navegação e busca */
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:16px;align-items:center;padding:10px max(5vw,16px);flex-wrap:wrap}
+nav .scroll{display:flex;gap:4px;flex:1 1 300px}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--soft);outline:none}
+#q{font:16px Inter,sans-serif;padding:10px 14px;border:1.5px solid var(--kbdline);border-radius:10px;background:var(--soft);color:var(--ink);width:min(100%,320px);min-height:44px}
+#q:focus{outline:2px solid var(--coral);outline-offset:1px}
+@media(max-width:900px){nav{position:static}}
+
+/* seções */
+section h2{font-size:clamp(28px,3.5vw,40px);margin-bottom:6px}
+section .lead{color:var(--mute);margin:0 0 20px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:28px 40px}
+h3{font-size:20px;margin:0 0 8px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:6px 8px;border-bottom:2px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{width:42%}
+td small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+kbd{display:inline-block;font:500 13px/1 "JetBrains Mono",monospace;padding:5px 7px;border:1px solid var(--kbdline);border-bottom-width:2px;border-radius:6px;background:var(--kbd);color:var(--ink);white-space:nowrap}
+.then{color:var(--mute);margin:0 4px;font-size:13px}
+.plus{color:var(--mute);margin:0 2px;font-size:12px}
+tr.new td:last-child::after{content:"novo";margin-left:8px;font-size:12px;font-weight:600;color:#fff;background:var(--coral);padding:2px 7px;border-radius:99px}
+.hide{display:none}
+.alt{background:var(--soft)}
+.recipes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.recipe{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px}
+.recipe ol{margin:8px 0 0;padding-left:20px}.recipe li{margin:6px 0}
+.note{border-left:4px solid var(--coral);padding:10px 16px;background:var(--soft);border-radius:0 10px 10px 0;margin:16px 0;max-width:80ch}
+.changes li{margin:6px 0}
+footer{color:var(--mute);font-size:15px}
+#none{color:var(--mute);display:none}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0;width:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero band">
+<div class="wrap">
+<h1>Seu fluxo no terminal, do Ghostty ao Neovim</h1>
+<p>Um projeto = uma sessão do tmux = um Neovim aberto na pasta. Você pula entre projetos pelo sessionizer, entre arquivos pelo harpoon, e o Git fica a um atalho de distância.</p>
+<ol class="flow">
+<li><b>Abrir o terminal</b><div class="k"><kbd>Super</kbd><i class="plus">+</i><kbd>Alt</kbd><i class="plus">+</i><kbd>Enter</kbd></div><span>Ghostty já dentro do tmux, na pasta do terminal em foco.</span></li>
+<li><b>Escolher o projeto</b><div class="k"><kbd>Ctrl</kbd><i class="plus">+</i><kbd>F</kbd></div><span>fzf lista as pastas; cada uma vira uma sessão com o nome dela.</span></li>
+<li><b>Abrir o editor</b><div class="k"><kbd>n</kbd> <kbd>Enter</kbd></div><span><code>n</code> abre o Neovim na pasta atual.</span></li>
+<li><b>Navegar nos arquivos</b><div class="k"><kbd>Espaço</kbd><kbd>p</kbd><kbd>f</kbd><i class="then">e</i><kbd>Ctrl</kbd><i class="plus">+</i><kbd>J</kbd></div><span>Busca por nome; os 4 arquivos do momento ficam no harpoon.</span></li>
+<li><b>Trocar de projeto</b><div class="k"><kbd>Ctrl</kbd><i class="plus">+</i><kbd>S</kbd><i class="then">›</i><kbd>f</kbd></div><span>Outro projeto sem sair do tmux; <kbd>Ctrl+S</kbd> <kbd>s</kbd> lista as sessões.</span></li>
+</ol>
+</div>
+</header>
+
+<nav>
+<div class="wrap">
+<div class="scroll">
+<a href="#ghostty">Ghostty</a><a href="#tmux">tmux</a><a href="#bash">Bash</a><a href="#nvim">Neovim</a><a href="#receitas">Receitas</a><a href="#arquivos">Arquivos</a>
+</div>
+<input id="q" type="search" placeholder="Buscar tecla ou ação…" aria-label="Buscar atalho" autocomplete="off">
+</div>
+</nav>
+<p id="none" class="wrap band">Nenhum atalho encontrado.</p>
+
+<section id="ghostty" class="band">
+<div class="wrap">
+<h2>Ghostty</h2>
+<p class="lead">O terminal. Quase tudo de janelas e divisões fica com o tmux; no Ghostty você usa basicamente copiar, colar e o tamanho da fonte.</p>
+<div class="grid" data-sec="ghostty"></div>
+</div>
+</section>
+
+<section id="tmux" class="band alt">
+<div class="wrap">
+<h2>tmux</h2>
+<p class="lead">O prefixo é <kbd>Ctrl</kbd><i class="plus">+</i><kbd>S</kbd> (não o Ctrl+B padrão). Aperte, solte, e depois a tecla. <i class="then">›</i> quer dizer “depois”; <i class="then">/</i> separa alternativas.</p>
+<div class="grid" data-sec="tmux"></div>
+</div>
+</section>
+
+<section id="bash" class="band">
+<div class="wrap">
+<h2>Bash</h2>
+<p class="lead">Atalhos de linha de comando, aliases e as funções que você criou. Digite <code>h</code> no terminal para ver a ajuda das funções remotas.</p>
+<div class="grid" data-sec="bash"></div>
+</div>
+</section>
+
+<section id="nvim" class="band alt">
+<div class="wrap">
+<h2>Neovim</h2>
+<p class="lead">O <kbd>Espaço</kbd> é o leader. Sequências como <kbd>Espaço</kbd><kbd>p</kbd><kbd>f</kbd> são teclas em seguida, no modo normal. Formata sozinho ao salvar (conform + LSP).</p>
+<div class="grid" data-sec="nvim"></div>
+</div>
+</section>
+
+<section id="receitas" class="band">
+<div class="wrap">
+<h2>Receitas do dia a dia</h2>
+<p class="lead">Os atalhos acima, encadeados nas tarefas que mais aparecem.</p>
+<div class="recipes">
+<div class="recipe"><h3>Começar a trabalhar num projeto</h3><ol>
+<li><kbd>Super+Alt+Enter</kbd> abre Ghostty + tmux.</li>
+<li><kbd>Ctrl+F</kbd>, digite parte do nome da pasta, <kbd>Enter</kbd>.</li>
+<li><code>n</code> para abrir o Neovim. <kbd>Espaço</kbd><kbd>p</kbd><kbd>f</kbd> para achar o arquivo.</li>
+<li>Nos arquivos que vai usar muito: <kbd>Espaço</kbd><kbd>a</kbd>. Depois pule com <kbd>Ctrl+J/K/L/H</kbd>.</li>
+</ol></div>
+<div class="recipe"><h3>Alternar entre dois projetos</h3><ol>
+<li>No primeiro projeto, <kbd>Ctrl+S</kbd> <kbd>f</kbd> e escolha o segundo.</li>
+<li>Volte com <kbd>Ctrl+S</kbd> <kbd>(</kbd> e <kbd>)</kbd> (sessão anterior / próxima) ou <kbd>Ctrl+S</kbd> <kbd>s</kbd> para escolher na lista.</li>
+<li>Dentro do Neovim, <kbd>Ctrl+F</kbd> abre o sessionizer numa janela nova do tmux.</li>
+</ol></div>
+<div class="recipe"><h3>Buscar e trocar no projeto todo</h3><ol>
+<li><kbd>Espaço</kbd><kbd>p</kbd><kbd>s</kbd>, digite o termo, <kbd>Enter</kbd>.</li>
+<li>No Telescope, <kbd>Ctrl+Q</kbd> manda todos os resultados para a quickfix.</li>
+<li>Pule entre eles com <kbd>Alt+J</kbd> / <kbd>Alt+K</kbd>, ou faça <code>:cdo s/velho/novo/g | update</code>.</li>
+<li>Só no arquivo atual: com o cursor na palavra, <kbd>Espaço</kbd><kbd>s</kbd><kbd>r</kbd>.</li>
+</ol></div>
+<div class="recipe"><h3>Copiar texto de um painel do tmux</h3><ol>
+<li><kbd>Ctrl+S</kbd> <kbd>[</kbd> entra no modo cópia (navega como no vim).</li>
+<li><kbd>v</kbd> começa a seleção, <kbd>y</kbd> copia para a área de transferência do sistema.</li>
+<li>Com o mouse também funciona: arraste para selecionar.</li>
+</ol></div>
+<div class="recipe"><h3>Revisar e mandar mudanças no Git</h3><ol>
+<li><kbd>Espaço</kbd><kbd>g</kbd><kbd>s</kbd> mostra os arquivos alterados com prévia do diff.</li>
+<li><code>:G</code> abre o fugitive: <kbd>s</kbd> adiciona, <kbd>u</kbd> tira, <kbd>=</kbd> mostra o diff, <kbd>cc</kbd> faz o commit.</li>
+<li><code>:G push</code> para enviar. <kbd>Espaço</kbd><kbd>g</kbd><kbd>a</kbd> faz o fetch antes, se precisar.</li>
+</ol></div>
+<div class="recipe"><h3>Testar uma ideia num branch separado</h3><ol>
+<li>Na pasta do repositório: <code>ga nome-do-branch</code> cria um worktree em <code>../repo--nome-do-branch</code> e entra nele.</li>
+<li>Trabalhe normalmente (pode abrir como outra sessão pelo sessionizer).</li>
+<li>Terminou? Dentro do worktree, <code>gd</code> remove o worktree e o branch (pede confirmação).</li>
+</ol></div>
+</div>
+</div>
+</section>
+
+<section id="arquivos" class="band alt">
+<div class="wrap">
+<h2>Onde fica cada coisa</h2>
+<p class="lead">Tudo em <code>~/dotfiles</code>, ligado no lugar certo pelo stow. Edite lá.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Programa</th><th>Arquivo</th></tr></thead>
+<tbody>
+<tr><td>Ghostty</td><td><code>ghostty/.config/ghostty/config</code> (cores vêm do tema atual)</td></tr>
+<tr><td>tmux</td><td><code>tmux/.tmux.conf</code> — recarregue com <kbd>Ctrl+S</kbd> <kbd>r</kbd></td></tr>
+<tr><td>Sessionizer</td><td><code>scripts/scripts/tmux-sessionizer</code> (pastas que ele lista: <code>~/Documents/projects</code>, <code>.../php</code>, <code>.../go</code> e <code>~</code>)</td></tr>
+<tr><td>Bash</td><td><code>bash/.bashrc</code>, <code>bash/.config/bash/aliases</code>, <code>.../fns/</code>, <code>.../inputrc</code>, <code>bash/.bash_aliases</code></td></tr>
+<tr><td>Neovim</td><td><code>nvim/.config/nvim/lua/config/remap.lua</code> (atalhos gerais) e <code>lua/plugins/*.lua</code> (um arquivo por plugin). <kbd>Espaço</kbd><kbd>p</kbd><kbd>p</kbd> abre essa pasta.</td></tr>
+</tbody></table></div>
+<div class="note">
+<h3>O que mudou nesta revisão (17/12/2026)</h3>
+<ul class="changes">
+<li>Neovim: <kbd>Ctrl+J</kbd>/<kbd>Ctrl+K</kbd> estavam definidos duas vezes (quickfix e harpoon). Ficaram só no harpoon; a quickfix usa <kbd>Alt+J</kbd>/<kbd>Alt+K</kbd>.</li>
+<li>Neovim: <kbd>Espaço</kbd><kbd>k</kbd>/<kbd>j</kbd> (location list) removidos; <kbd>Espaço</kbd><kbd>k</kbd> é a assinatura da função (LSP).</li>
+<li>Neovim: <kbd>Alt+H</kbd> e <kbd>Alt+Shift+H</kbd> chamavam o sessionizer com opções que ele não tem. Removidos.</li>
+<li>Neovim: o atalho para abrir o autocomplete estava escrito de um jeito inválido. Agora é <kbd>Ctrl+Espaço</kbd>.</li>
+<li>Neovim: <kbd>Espaço</kbd><kbd>\</kbd> agora abre e fecha o terminal flutuante; o REPL de shell usa bash (zsh não está instalado).</li>
+<li>tmux: <kbd>Ctrl+S</kbd> <kbd>J</kbd> agora abre <code>~/dotfiles</code>. <kbd>K</kbd> e <kbd>O</kbd> apontavam para pastas que não existem nesta máquina e ficaram comentados.</li>
+<li>Sessionizer: ignora as pastas de projeto que não existem e as pastas ocultas.</li>
+</ul>
+</div>
+<footer><p>Gerado a partir das configurações em <code>~/dotfiles</code>. Atalhos padrão do Ghostty e do tmux conferidos com <code>ghostty +list-keybinds</code> e <code>tmux list-keys</code>.</p></footer>
+</div>
+</section>
+
+<script>
+{
+// [teclas, descrição, observação]; "›" separa teclas em sequência, "+" junta teclas apertadas juntas
+const P = 'Ctrl+S ›';
+const D = {
+ ghostty: [
+  ['Copiar e colar', [
+   ['Ctrl+Shift+C', 'Copiar seleção'],
+   ['Ctrl+Shift+V', 'Colar'],
+   ['Ctrl+Insert', 'Copiar (atalho seu)'],
+   ['Shift+Insert', 'Colar (atalho seu)'],
+  ]],
+  ['Fonte, abas e divisões', [
+   ['Ctrl+= / Ctrl+- / Ctrl+0', 'Aumentar, diminuir e voltar a fonte', 'Fonte padrão: JetBrainsMono NL 15'],
+   ['Ctrl+Shift+T', 'Nova aba', 'Prefira janelas do tmux'],
+   ['Ctrl+Shift+O', 'Dividir à direita'],
+   ['Ctrl+Shift+E', 'Dividir para baixo'],
+   ['Ctrl+Alt+Setas', 'Ir para a divisão vizinha'],
+   ['Super+Ctrl+Shift+Alt+Setas', 'Redimensionar divisão em passos grandes (atalho seu)'],
+   ['Ctrl+Shift+,', 'Recarregar a configuração'],
+  ]],
+ ],
+ tmux: [
+  ['Sessões e projetos', [
+   [P+' f', 'Sessionizer: escolher pasta e abrir/trocar de sessão'],
+   [P+' J', 'Sessão do ~/dotfiles', 'mudou'],
+   [P+' Ç', 'Sessão do ~/.config'],
+   [P+' s', 'Lista de sessões (árvore)'],
+   [P+' ( / )', 'Sessão anterior / próxima'],
+   [P+' d', 'Desanexar (o tmux continua rodando)'],
+   [P+' $', 'Renomear a sessão'],
+   [P+' r', 'Recarregar o ~/.tmux.conf'],
+  ]],
+  ['Janelas', [
+   [P+' c', 'Nova janela'],
+   [P+' n / p', 'Próxima / anterior'],
+   [P+' 1…9', 'Ir para a janela (começa em 1)'],
+   [P+' ç', 'Voltar para a última janela usada'],
+   [P+' w', 'Lista de janelas'],
+   [P+' ,', 'Renomear a janela'],
+   [P+' &', 'Fechar a janela'],
+  ]],
+  ['Painéis (divisões)', [
+   [P+' %', 'Dividir lado a lado'],
+   [P+' "', 'Dividir em cima / embaixo'],
+   [P+' h / j / k / l', 'Ir para o painel à esquerda, abaixo, acima, à direita', 'Pode repetir a tecla sem o prefixo'],
+   [P+' z', 'Zoom no painel (de novo para voltar)'],
+   [P+' x', 'Fechar o painel'],
+   [P+' !', 'Transformar o painel numa janela'],
+   ['Mouse', 'Clicar, rolar e redimensionar funcionam'],
+  ]],
+  ['Modo cópia (vi)', [
+   [P+' [', 'Entrar no modo cópia'],
+   ['v', 'Começar a seleção'],
+   ['y', 'Copiar para a área de transferência e sair'],
+   ['/ / ?', 'Buscar para baixo / para cima'],
+   ['q', 'Sair'],
+  ]],
+ ],
+ bash: [
+  ['Atalhos na linha de comando', [
+   ['Ctrl+F', 'Abrir o sessionizer'],
+   ['Ctrl+R', 'Buscar no histórico com fzf'],
+   ['Ctrl+T', 'Escolher um arquivo com fzf e colar o caminho'],
+   ['Alt+C', 'Escolher uma pasta com fzf e entrar nela'],
+   ['Seta ↑ / Seta ↓', 'Histórico filtrado pelo que você já digitou'],
+   ['Tab / Shift+Tab', 'Percorrer as opções de autocompletar'],
+  ]],
+  ['Aliases', [
+   ['$t', 'Entrar no tmux (sessão “Work”, ou cria)'],
+   ['$n', 'Neovim na pasta atual (ou nos arquivos passados)'],
+   ['$nv', 'Neovim na pasta atual'],
+   ['$ff', 'fzf com prévia do arquivo (bat)'],
+   ['$eff / fv', 'Escolher arquivo no fzf e abrir no editor'],
+   ['$cd pasta', 'Pula para pastas já visitadas pelo nome (zoxide)', 'cd sozinho vai para ~'],
+   ['$ls / lsa / lt', 'Lista detalhada, com ocultos, em árvore (eza)'],
+   ['$.. / ... / ....', 'Subir 1, 2 ou 3 pastas'],
+   ['$g / gcm / gcam / gcad', 'git · commit -m · commit -a -m · commit --amend'],
+   ['$d', 'docker'],
+   ['$cx', 'Claude Code (limpa a tela antes)'],
+   ['$c', 'opencode'],
+   ['$open arquivo', 'Abrir com o programa padrão'],
+  ]],
+  ['Funções', [
+   ['$ga branch', 'Cria worktree + branch em ../repo--branch e entra nele'],
+   ['$gd', 'Remove o worktree e o branch atuais (pede confirmação)'],
+   ['$fip host porta…', 'Encaminha portas de um servidor para o localhost'],
+   ['$dip porta…', 'Para o encaminhamento dessas portas'],
+   ['$lip', 'Lista os encaminhamentos ativos'],
+   ['$sff destino', 'Escolhe um arquivo no fzf e envia por scp'],
+   ['$ss máquina', 'Entra numa máquina remota pelo servidor intermediário, com byobu'],
+   ['$scf máquina arquivo', 'Copia um arquivo remoto para a área de transferência'],
+   ['$sm usuário@host:/caminho', 'Monta uma pasta remota em ~/remote_server (sshfs)'],
+   ['$umount pasta', 'Desmonta a pasta remota'],
+   ['$h', 'Ajuda das funções remotas acima'],
+  ]],
+ ],
+ nvim: [
+  ['Arquivos e busca (Telescope)', [
+   ['Espaço p f', 'Achar arquivo pelo nome'],
+   ['Espaço p g', 'Arquivos do Git (inclui os novos)'],
+   ['Espaço p s', 'Buscar texto no projeto (grep)'],
+   ['Espaço p b', 'Buffers abertos'],
+   ['Espaço b b', 'Navegador de arquivos na pasta do arquivo atual'],
+   ['Espaço p v', 'Explorador de arquivos nativo (netrw)'],
+   ['Espaço p h', 'Buscar na ajuda'],
+   ['Espaço p p', 'Abrir a config de um plugin', 'Ctrl+Y cria um plugin novo com o nome digitado'],
+   ['Ctrl+Q', 'No Telescope: mandar os resultados para a quickfix'],
+  ]],
+  ['Harpoon: seus 4 arquivos do momento', [
+   ['Espaço a', 'Marcar o arquivo atual'],
+   ['Ctrl+E', 'Abrir a lista (edite, reordene, dd para tirar)'],
+   ['Ctrl+J / Ctrl+K / Ctrl+L / Ctrl+H', 'Ir para o 1º, 2º, 3º e 4º arquivo'],
+  ]],
+  ['Código (LSP)', [
+   ['g d', 'Ir para a definição'],
+   ['g D', 'Ir para a declaração'],
+   ['g i', 'Ir para a implementação'],
+   ['g r', 'Referências'],
+   ['K', 'Documentação do que está sob o cursor'],
+   ['Espaço k', 'Assinatura da função'],
+   ['Espaço D', 'Ir para a definição do tipo'],
+   ['Espaço r n', 'Renomear símbolo no projeto'],
+   ['Espaço c a', 'Ações de código (corrigir, importar…)'],
+   ['Espaço f', 'Formatar o arquivo'],
+   ['Ctrl+Espaço', 'Abrir o autocomplete', 'mudou'],
+   ['Enter', 'Aceitar a sugestão do autocomplete'],
+   ['Ctrl+N / Ctrl+P', 'Próxima / anterior sugestão'],
+  ]],
+  ['Edição', [
+   ['J / K (visual)', 'Mover as linhas selecionadas para baixo / cima'],
+   ['> / < (visual)', 'Indentar mantendo a seleção'],
+   ['Espaço y / Espaço Y', 'Copiar para a área de transferência do sistema (Y: até o fim da linha)'],
+   ['Espaço p (visual)', 'Colar por cima sem perder o que estava copiado'],
+   ['Espaço d', 'Apagar sem copiar'],
+   ['Espaço s r', 'Trocar a palavra sob o cursor no arquivo todo'],
+   ['Espaço u', 'Árvore de desfazer (undotree)'],
+   ['Ctrl+D / Ctrl+U', 'Meia página para baixo / cima, centralizando'],
+   ['$ys{movimento}{char}', 'Cercar com aspas, parênteses… (ex.: ysiw")', 'cs"\' troca, ds" remove'],
+  ]],
+  ['Seleção por estrutura (treesitter)', [
+   ['v a f / v i f', 'Selecionar a função inteira / só o corpo'],
+   ['v a c / v i c', 'O if inteiro / só o conteúdo'],
+   ['v a l / v i l', 'O laço inteiro / só o conteúdo'],
+  ]],
+  ['Git', [
+   ['Espaço g s', 'Arquivos alterados com prévia do diff'],
+   ['Espaço g c', 'Commits do arquivo atual'],
+   ['Espaço g b', 'Trocar de branch'],
+   ['Espaço g a', 'git fetch --all -p'],
+   ['Espaço g l', 'Preenche :Git pull (complete e Enter)'],
+   [':G', 'Painel do fugitive: s adiciona, u tira, = diff, cc commit'],
+  ]],
+  ['Quickfix, abas e buffers', [
+   ['Alt+J / Alt+K', 'Próximo / anterior item da quickfix', 'mudou'],
+   ['Espaço b d', 'Fechar o buffer'],
+   ['Espaço t n / Espaço t c', 'Nova aba / fechar aba'],
+   ['Ctrl+F', 'Sessionizer numa janela nova do tmux'],
+  ]],
+  ['Laravel (arquivos PHP e Blade)', [
+   ['g f', 'Ir para o arquivo da view, rota, config… sob o cursor'],
+   ['Ctrl+G', 'Procurar views'],
+   ['Espaço l l', 'Menu do Laravel'],
+   ['Espaço l a', 'Comandos do artisan'],
+   ['Espaço l r', 'Rotas'],
+   ['Espaço l m', 'make: (model, controller…)'],
+   ['Espaço l c / Espaço l o', 'Comandos personalizados / recursos'],
+   ['Espaço l t / Espaço l p', 'Ações / central de comandos'],
+   ['Espaço l h', 'Documentação'],
+  ]],
+  ['Extras', [
+   ['Espaço .', 'Bloco de rascunho (scratch)'],
+   ['Espaço S', 'Escolher um rascunho salvo'],
+   ['Espaço \\', 'Abrir / fechar terminal flutuante', 'mudou'],
+   ['Espaço i s', 'Abrir o REPL (Python usa ipython)'],
+   ['Espaço s l / Espaço s v / Espaço s f', 'Mandar linha / seleção / arquivo para o REPL'],
+   ['Espaço s q', 'Fechar o REPL'],
+   [':DBUI', 'Cliente de banco de dados (dadbod)'],
+   ['Espaço x', 'Executar a linha como Lua (seleção no visual)'],
+   ['Espaço Espaço x', 'Recarregar o arquivo Lua atual'],
+   ['Espaço e x', 'Tornar o arquivo executável'],
+   [':VimBeGood', 'Joguinho para treinar movimentos'],
+  ]],
+ ],
+};
+
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chord = c => c.split(' ').filter(Boolean).map(k => k.length > 1 && k.includes('+')
+    ? k.split('+').map(x => `<kbd>${esc(x || '+')}</kbd>`).join('<i class="plus">+</i>')
+    : `<kbd>${esc(k)}</kbd>`).join('');
+const seq = s => s.split(' › ').map(chord).join('<i class="then">›</i>');
+const keys = s => s.startsWith('$') || s.startsWith(':')
+  ? s.replace(/^\$/, '').split(' / ').map(x => `<code>${esc(x)}</code>`).join('<i class="then">/</i>')
+  : s.split(' / ').map(seq).join('<i class="then">/</i>');
+const rows = [];
+for (const [sec, groups] of Object.entries(D)) {
+  document.querySelector(`[data-sec="${sec}"]`).innerHTML = groups.map(([title, list]) => `
+    <div class="group"><h3>${esc(title)}</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>Tecla</th><th>O que faz</th></tr></thead><tbody>
+    ${list.map(([k, d, n]) => {
+      rows.push({Programa: sec, Grupo: title, Tecla: k.replace(/^\$/, ''), 'O que faz': d + (n && n !== 'mudou' ? ' (' + n + ')' : '')});
+      return `<tr${n === 'mudou' ? ' class="new"' : ''} data-t="${esc((k + ' ' + d + ' ' + (n || '')).toLowerCase())}">
+        <td>${keys(k)}</td><td>${esc(d)}${n && n !== 'mudou' ? `<small>${esc(n)}</small>` : ''}</td></tr>`;
+    }).join('')}
+    </tbody></table></div></div>`).join('');
+}
+
+const q = document.getElementById('q');
+q.addEventListener('input', () => {
+  const v = q.value.trim().toLowerCase();
+  let any = false;
+  document.querySelectorAll('.group').forEach(g => {
+    let n = 0;
+    g.querySelectorAll('tbody tr').forEach(tr => { const ok = !v || tr.dataset.t.includes(v); tr.classList.toggle('hide', !ok); n += ok; });
+    g.classList.toggle('hide', !n); any ||= n > 0;
+  });
+  document.querySelectorAll('[data-sec]').forEach(s => s.closest('section').classList.toggle('hide', !!v && !s.querySelector('.group:not(.hide)')));
+  document.querySelectorAll('#receitas,#arquivos').forEach(s => s.classList.toggle('hide', !!v));
+  document.getElementById('none').style.display = any ? 'none' : 'block';
+});
+addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); } });
+addEventListener('claude:export', e => e.detail.setRows('[data-sec]', rows));
+}
+</script>
+</body>
+</html>
