@@ -23,3 +23,20 @@ invisible=false
 [urgency=critical]
 default-timeout=0
 layer=overlay
+
+# Barrinha de volume e brilho (~/scripts/osd)
+[app-name=osd]
+anchor=bottom-center
+layer=overlay
+width=300
+outer-margin=0,0,80
+padding=14,18
+border-radius=10
+text-alignment=center
+font=JetBrainsMono Nerd Font 14px
+default-timeout=1300
+history=0
+group-by=none
+
+[mode=do-not-disturb app-name=osd]
+invisible=false

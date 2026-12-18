@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Muda volume/brilho e mostra uma barrinha na tela (notificação do mako, app "osd").
+# Uso: osd volume up|down|mute [passo]   osd mic mute   osd brightness up|down|max|min [passo]
+SINK=@DEFAULT_AUDIO_SINK@; SRC=@DEFAULT_AUDIO_SOURCE@
+step="${3:-5}"
+
+show() { # texto [valor da barra]
+  local hint=()
+  [[ -n $2 ]] && hint=(-h "int:value:$2")
+  # a tag "synchronous" faz cada aviso substituir o anterior em vez de empilhar
+  notify-send -a osd -e -h string:x-canonical-private-synchronous:osd "${hint[@]}" "$1"
+}
+
+case "$1 $2" in
+  "volume up")   wpctl set-volume -l 1 $SINK "$step%+" ;;
+  "volume down") wpctl set-volume $SINK "$step%-" ;;
+  "volume mute") wpctl set-mute $SINK toggle ;;
+  "mic mute")    wpctl set-mute $SRC toggle ;;
+  "brightness up")   if [[ -n $3 ]]; then brightnessctl -q set "$3%+"; else brightnessctl -q -e4 -n2 set 5%+; fi ;;
+  "brightness down") if [[ -n $3 ]]; then brightnessctl -q set "$3%-"; else brightnessctl -q -e4 -n2 set 5%-; fi ;;
+  "brightness max")  brightnessctl -q set 100% ;;
+  "brightness min")  brightnessctl -q set 1% ;;
+  *) echo "Uso: osd volume up|down|mute | mic mute | brightness up|down|max|min [passo]"; exit 1 ;;
+esac || { show "Não consegui mudar: $1"; exit 1; }
+
+case $1 in
+  volume)
+    read -r _ vol muted < <(wpctl get-volume $SINK)
+    pct=$(LC_ALL=C awk -v v="$vol" 'BEGIN { printf "%.0f", v * 100 }')
+    if [[ -n $muted ]]; then show $'\U000f075f  Mudo' 0
+    else show $'\U000f057e'"  Volume  $pct%" "$pct"; fi ;;
+  mic)
+    if [[ $(wpctl get-volume $SRC) == *MUTED* ]]; then show $'\U000f036d  Microfone desligado'
+    else show $'\U000f036c  Microfone ligado'; fi ;;
+  brightness)
+    pct=$(brightnessctl -e4 -m | cut -d, -f4); pct=${pct%\%}
+    show $'\U000f00e0'"  Brilho  $pct%" "$pct" ;;
+esac
